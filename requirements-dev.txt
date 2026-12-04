@@ -1,0 +1,4 @@
+# Training, plots and tests
+-r requirements.txt
+matplotlib>=3.7
+pytest>=7.0

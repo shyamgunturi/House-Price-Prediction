@@ -35,10 +35,14 @@ Held-out test set (20%, never seen during training or model selection):
 - **Prices are capped at $500,001** in the source data (the vertical line on the right of the chart). The model can't predict above the cap, and errors are largest for the most expensive areas. A next step would be to drop or separately model the capped rows.
 - The data comes from the **1990 US census**, so the values are useful for learning and comparing methods, not for pricing houses today.
 
+## Live demo
+
+**[house-price-prediction-ten-omega.vercel.app](https://house-price-prediction-ten-omega.vercel.app)**: the Flask API runs as a Vercel serverless Python function (`api/index.py`, `vercel.json`).
+
 ## Run it
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 python src/train.py        # trains models, writes models/model.joblib and reports/
 python app.py              # open http://127.0.0.1:5000
 python -m pytest -q        # 9 tests
