@@ -136,6 +136,14 @@ def stats():
     return jsonify(load_json("stats.json"))
 
 
+@app.after_request
+def no_stale_pages(response):
+    # Make browsers fetch the latest page and scripts after each deploy.
+    if response.mimetype in {"text/html", "text/css", "application/javascript", "text/javascript"}:
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 @app.get("/health")
 def health():
     return jsonify({"status": "ok"})
