@@ -3,53 +3,114 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>House Price Prediction</title>
+  <meta name="description" content="Interactive house price estimator powered by a gradient boosting model trained on 20,640 California census areas.">
+  <title>Estimata · AI House Price Explorer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="container">
-    <h1 class="heading">House Price Prediction</h1>
-    <p class="sub">Estimate the median house value of a California block group (1990 census data).</p>
-    <form id="predictForm" class="form">
-      <label for="median_income">Median income (tens of thousands of $)</label>
-      <input type="number" step="0.01" id="median_income" class="input" value="3.5" required>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand"><span class="logo">◆</span> Estimata <span class="tag">AI house price explorer</span></div>
+    <nav class="links">
+      <a href="#model">Model</a>
+      <a href="https://github.com/shyamgunturi/House-Price-Prediction" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </header>
 
-      <label for="housing_median_age">Median house age (years)</label>
-      <input type="number" id="housing_median_age" class="input" value="28" required>
+  <main class="layout">
+    <!-- Controls -->
+    <section class="panel controls" aria-labelledby="inputs-title">
+      <h2 id="inputs-title">Neighbourhood profile</h2>
+      <p class="hint">Pick a preset, click the map, or drag the sliders. The price updates live.</p>
+      <div id="presets" class="chips" role="group" aria-label="Presets"></div>
 
-      <label for="total_rooms">Total rooms in block</label>
-      <input type="number" id="total_rooms" class="input" value="2100" required>
+      <form id="form" novalidate>
+        <div class="field" data-key="median_income" data-min="0.5" data-max="15" data-step="0.1" data-label="Median income" data-unit="× $10k"></div>
+        <div class="field" data-key="housing_median_age" data-min="1" data-max="52" data-step="1" data-label="Median house age" data-unit="yrs"></div>
+        <div class="field" data-key="households" data-min="10" data-max="3000" data-step="10" data-label="Households" data-unit=""></div>
+        <div class="field" data-key="total_rooms" data-min="50" data-max="15000" data-step="10" data-label="Total rooms" data-unit=""></div>
+        <div class="field" data-key="total_bedrooms" data-min="10" data-max="3000" data-step="5" data-label="Total bedrooms" data-unit=""></div>
+        <div class="field" data-key="population" data-min="10" data-max="8000" data-step="10" data-label="Population" data-unit=""></div>
+        <div class="row2">
+          <label>Latitude <input id="latitude" type="number" step="0.01" min="32.5" max="42"></label>
+          <label>Longitude <input id="longitude" type="number" step="0.01" min="-124.5" max="-114"></label>
+        </div>
+        <label class="select">Ocean proximity
+          <select id="ocean_proximity">
+            <option>&lt;1H OCEAN</option><option>INLAND</option><option>NEAR OCEAN</option><option>NEAR BAY</option><option>ISLAND</option>
+          </select>
+        </label>
+      </form>
+    </section>
 
-      <label for="total_bedrooms">Total bedrooms in block</label>
-      <input type="number" id="total_bedrooms" class="input" value="430" required>
+    <!-- Result -->
+    <section class="panel result" aria-live="polite" aria-labelledby="estimate-title">
+      <h2 id="estimate-title" class="eyebrow">Estimated median house value</h2>
+      <div class="price" id="price">—</div>
+      <div class="range" id="range"></div>
+      <div class="gauge" aria-hidden="true"><div class="gauge-fill" id="gauge"></div><div class="gauge-marker" id="gauge-marker"></div></div>
+      <p class="pct" id="pct"></p>
+      <p class="warn" id="warn" hidden>⚠ Near the dataset's $500k cap, where predictions are least reliable.</p>
+      <p class="error" id="error" hidden></p>
+      <div class="mini-stats">
+        <div><span>Rooms / household</span><strong id="rph">—</strong></div>
+        <div><span>People / household</span><strong id="pph">—</strong></div>
+        <div><span>Bedroom share</span><strong id="bpr">—</strong></div>
+      </div>
+    </section>
 
-      <label for="population">Population</label>
-      <input type="number" id="population" class="input" value="1150" required>
+    <!-- Map -->
+    <section class="panel map-panel" aria-labelledby="map-title">
+      <div class="panel-head">
+        <h2 id="map-title">California price map</h2>
+        <span class="hint">2,500 real census areas · click to move</span>
+      </div>
+      <canvas id="map" width="520" height="560" role="img" aria-label="Map of California census areas coloured by house value. Click to choose a location."></canvas>
+      <div class="legend"><span>$15k</span><div class="legend-bar"></div><span>$500k+</span></div>
+    </section>
 
-      <label for="households">Households</label>
-      <input type="number" id="households" class="input" value="400" required>
+    <!-- What-if -->
+    <section class="panel whatif" aria-labelledby="whatif-title">
+      <div class="panel-head">
+        <h2 id="whatif-title">What-if analysis</h2>
+        <select id="sweep-feature" aria-label="Feature to vary">
+          <option value="median_income">Median income</option>
+          <option value="housing_median_age">House age</option>
+          <option value="rooms_per_household">Rooms per household</option>
+          <option value="latitude">Latitude (south → north)</option>
+          <option value="longitude">Longitude (west → east)</option>
+        </select>
+      </div>
+      <svg id="chart" viewBox="0 0 560 260" role="img" aria-label="Line chart of predicted price as the selected feature changes"></svg>
+      <p class="hint" id="chart-note"></p>
+    </section>
 
-      <label for="latitude">Latitude</label>
-      <input type="number" step="0.01" id="latitude" class="input" value="34.05" required>
+    <!-- Model -->
+    <section class="panel model" id="model" aria-labelledby="model-title">
+      <h2 id="model-title">Under the hood</h2>
+      <div class="kpis" id="kpis"></div>
+      <h3>What drives the price</h3>
+      <div id="importance" class="bars"></div>
+      <h3>Models compared (5-fold CV RMSE)</h3>
+      <div id="cv" class="bars"></div>
+    </section>
 
-      <label for="longitude">Longitude</label>
-      <input type="number" step="0.01" id="longitude" class="input" value="-118.25" required>
+    <!-- History -->
+    <section class="panel history" aria-labelledby="history-title">
+      <div class="panel-head">
+        <h2 id="history-title">Saved scenarios</h2>
+        <button id="save" class="btn" type="button">＋ Save current</button>
+      </div>
+      <ol id="history"></ol>
+      <p class="hint" id="history-empty">Save a scenario to compare it with others.</p>
+    </section>
+  </main>
 
-      <label for="ocean_proximity">Ocean proximity</label>
-      <select id="ocean_proximity" class="input">
-        <option>&lt;1H OCEAN</option>
-        <option>INLAND</option>
-        <option>NEAR OCEAN</option>
-        <option>NEAR BAY</option>
-        <option>ISLAND</option>
-      </select>
-
-      <button type="submit" class="button">Predict price</button>
-    </form>
-
-    <h2 id="result" class="result" aria-live="polite"></h2>
-  </div>
-
+  <footer class="foot">
+    Built by <a href="https://github.com/shyamgunturi" target="_blank" rel="noopener">Shyam Gunturi</a> ·
+    scikit-learn gradient boosting · Flask API on Vercel · 1990 California census data (for learning, not real-world pricing)
+  </footer>
   <script src="script.js"></script>
 </body>
 </html>

@@ -35,6 +35,35 @@ def make_models():
     }
 
 
+PRESET_AREAS = {
+    "San Francisco Bay": dict(lat=(37.70, 37.85), lon=(-122.52, -122.35)),
+    "Los Angeles": dict(lat=(33.95, 34.15), lon=(-118.45, -118.15)),
+    "San Diego coast": dict(lat=(32.70, 32.95), lon=(-117.30, -117.10)),
+    "Sacramento": dict(lat=(38.45, 38.70), lon=(-121.60, -121.30)),
+    "Fresno (Central Valley)": dict(lat=(36.65, 36.90), lon=(-119.90, -119.65)),
+}
+
+
+def write_app_stats(df: pd.DataFrame) -> None:
+    """Small JSON file the web app uses: presets, price distribution and map points."""
+    presets = []
+    for name, box in PRESET_AREAS.items():
+        area = df[df.latitude.between(*box["lat"]) & df.longitude.between(*box["lon"])]
+        row = area[NUMERIC].median().round(2).to_dict()
+        row["ocean_proximity"] = area["ocean_proximity"].mode()[0]
+        presets.append({"name": name, "blocks": int(len(area)),
+                        "median_value": float(area[TARGET].median()), "input": row})
+    sample = df.sample(2500, random_state=SEED)
+    stats = {
+        "price_quantiles": [float(q) for q in np.quantile(df[TARGET], np.linspace(0, 1, 101))],
+        "presets": presets,
+        "map_points": [[round(r[0], 3), round(r[1], 3), int(r[2]), r[3]]
+                       for r in sample[["longitude", "latitude", TARGET, "ocean_proximity"]].itertuples(index=False, name=None)],
+        "price_cap": 500001,
+    }
+    (ROOT / "models" / "stats.json").write_text(json.dumps(stats))
+
+
 def main():
     df = load_data(ROOT / "data" / "housing.csv")
     X, y = df[NUMERIC + CATEGORICAL], df[TARGET]
@@ -83,6 +112,8 @@ def main():
         "permutation_importance_rmse_increase": {k: float(v) for k, v in importance},
     }
     (ROOT / "reports" / "metrics.json").write_text(json.dumps(metrics, indent=2))
+    (ROOT / "models" / "metrics.json").write_text(json.dumps(metrics, indent=2))
+    write_app_stats(df)
 
     fig, ax = plt.subplots(figsize=(6, 6))
     ax.scatter(y_test, pred, s=4, alpha=0.3, color="#2E5C8A")

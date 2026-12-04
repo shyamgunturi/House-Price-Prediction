@@ -1,8 +1,23 @@
-# House Price Prediction
+# Estimata: AI House Price Explorer
 
 An end-to-end machine learning project: it trains and compares regression models on the **California Housing** dataset (20,640 census block groups), picks the best one using cross-validation, and serves it through a **Flask REST API** with a simple web front end. The model, input validation and API are covered by automated tests that run on every push (GitHub Actions).
 
 > **Version 2 (December 2026).** The first version (2024) trained on four hand-typed example rows. I rebuilt it on a real dataset, with proper validation, model comparison, tests and CI.
+
+![Estimata dashboard](docs/screenshot.png)
+
+## App features
+
+- **Live estimates:** drag any slider and the price updates instantly, with a likely range based on the model's real test error
+- **Interactive California map:** 2,500 real census areas coloured by value; click anywhere to move the property (it snaps to the nearest real area, so location and ocean proximity stay realistic)
+- **What-if analysis:** a chart showing how the estimate changes as income, house age, rooms per household or location varies, with everything else held fixed
+- **Percentile gauge:** where the estimate sits among all California census areas
+- **Presets** built from the real medians of San Francisco Bay, Los Angeles, San Diego, Sacramento and Fresno
+- **Model dashboard:** test metrics, permutation feature importance and the cross-validation comparison, served live from the API
+- **Saved scenarios** stored in the browser, so you can compare neighbourhoods
+- **Price-cap warning** when a prediction gets close to the dataset's $500k ceiling
+
+API: `POST /predict`, `POST /api/sensitivity`, `GET /api/metrics`, `GET /api/stats`. All inputs are validated and covered by tests.
 
 ## Results
 
@@ -45,7 +60,7 @@ Held-out test set (20%, never seen during training or model selection):
 pip install -r requirements-dev.txt
 python src/train.py        # trains models, writes models/model.joblib and reports/
 python app.py              # open http://127.0.0.1:5000
-python -m pytest -q        # 9 tests
+python -m pytest -q        # 13 tests
 ```
 
 Example request:

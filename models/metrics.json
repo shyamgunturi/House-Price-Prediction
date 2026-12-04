@@ -1,0 +1,36 @@
+{
+  "dataset": "California Housing (1990 US census), 20,640 block groups",
+  "split": "80/20 train/test, stratified by income band, seed 42",
+  "cross_validation": {
+    "Ridge regression (baseline)": {
+      "cv_rmse_mean": 68533.46091023434,
+      "cv_rmse_std": 1166.8962673251203
+    },
+    "Random forest": {
+      "cv_rmse_mean": 50568.11863424197,
+      "cv_rmse_std": 1000.2714223469259
+    },
+    "Gradient boosting": {
+      "cv_rmse_mean": 46042.09064132873,
+      "cv_rmse_std": 958.611727707739
+    }
+  },
+  "best_model": "Gradient boosting",
+  "test": {
+    "rmse": 44253.207561253315,
+    "mae": 29965.672378300354,
+    "r2": 0.8497411326427567
+  },
+  "mean_baseline_test_rmse": 114165.27031417929,
+  "permutation_importance_rmse_increase": {
+    "latitude": 46994.58540854941,
+    "longitude": 44411.428021230844,
+    "median_income": 42878.018743482906,
+    "total_rooms": 25280.553928029025,
+    "population": 23278.620019950344,
+    "households": 19584.2755125646,
+    "ocean_proximity": 14623.875292127777,
+    "total_bedrooms": 7090.4221394056485,
+    "housing_median_age": 5735.646660704469
+  }
+}

@@ -65,3 +65,29 @@ def test_rejects_invalid_input(client, bad):
 
 def test_rejects_non_json(client):
     assert client.post("/predict", data="hello").status_code == 400
+
+
+def test_predict_returns_range_and_percentile(client):
+    data = client.post("/predict", json=VALID).get_json()
+    lo, hi = data["range"]
+    assert lo < data["predicted_median_house_value"] < hi
+    assert 0 <= data["percentile"] <= 100
+
+
+def test_sensitivity_income_raises_price(client):
+    data = client.post("/api/sensitivity", json={"feature": "median_income", "input": VALID, "points": 10}).get_json()
+    assert len(data["values"]) == len(data["prices"]) == 10
+    assert data["prices"][-1] > data["prices"][0]
+
+
+def test_sensitivity_rejects_unknown_feature(client):
+    res = client.post("/api/sensitivity", json={"feature": "colour", "input": VALID})
+    assert res.status_code == 400
+
+
+def test_stats_and_metrics_endpoints(client):
+    stats = client.get("/api/stats").get_json()
+    assert len(stats["presets"]) == 5 and len(stats["map_points"]) == 2500
+    assert len(stats["price_quantiles"]) == 101
+    metrics = client.get("/api/metrics").get_json()
+    assert metrics["best_model"] == "Gradient boosting"
