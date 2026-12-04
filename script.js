@@ -103,7 +103,7 @@ function animateNumber(el, to) {
 function showPrediction(r) {
   lastResult = r;
   animateNumber($("price"), r.predicted_median_house_value);
-  $("range").textContent = `Likely range ${money(r.range[0])} – ${money(r.range[1])} (typical error ±${money(r.typical_error)})`;
+  $("range").textContent = `80% range ${money(r.range[0])} – ${money(r.range[1])} · 8 in 10 test predictions were within ±${money(r.error_band_80)}`;
   $("gauge-marker").style.left = `${r.percentile}%`;
   $("pct").innerHTML = `Pricier than <strong>${r.percentile}%</strong> of California census areas`;
   $("warn").hidden = !r.near_price_cap;
@@ -124,8 +124,8 @@ function drawChart({ feature, values, prices }) {
   const ticksX = [0, 0.25, 0.5, 0.75, 1].map((f) => minV + (maxV - minV) * f);
   $("chart").innerHTML = `
     <defs>
-      <linearGradient id="lineGrad" x1="0" x2="1"><stop offset="0" stop-color="#3be8ff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient>
-      <linearGradient id="areaGrad" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="rgba(59,232,255,0.28)"/><stop offset="1" stop-color="rgba(59,232,255,0)"/></linearGradient>
+      <linearGradient id="lineGrad" x1="0" x2="1"><stop offset="0" stop-color="#35b779"/><stop offset="1" stop-color="#c4f04d"/></linearGradient>
+      <linearGradient id="areaGrad" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="rgba(196,240,77,0.22)"/><stop offset="1" stop-color="rgba(196,240,77,0)"/></linearGradient>
     </defs>
     ${ticksY.map((p) => `<line class="axis" x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}"/><text x="${L - 8}" y="${y(p) + 4}" text-anchor="end">$${Math.round(p / 1000)}k</text>`).join("")}
     ${ticksX.map((v) => `<text x="${x(v)}" y="${H - 10}" text-anchor="middle">${Math.abs(v) >= 100 ? v.toFixed(1) : v.toFixed(1)}</text>`).join("")}
@@ -142,8 +142,9 @@ function drawChart({ feature, values, prices }) {
 const BOUNDS = { lonMin: -124.5, lonMax: -114.0, latMin: 32.4, latMax: 42.1 };
 function colour(price) {
   const t = Math.min(price / 500000, 1);
-  const stops = [[27, 58, 138], [59, 232, 255], [139, 92, 255], [255, 79, 216]];
-  const s = Math.min(Math.floor(t * 3), 2), f = t * 3 - s;
+  // Viridis: perceptually uniform, so colour differences match price differences.
+  const stops = [[68, 1, 84], [59, 82, 139], [33, 145, 140], [94, 201, 98], [253, 231, 37]];
+  const s = Math.min(Math.floor(t * 4), 3), f = t * 4 - s;
   const c = stops[s].map((a, i) => Math.round(a + (stops[s + 1][i] - a) * f));
   return `rgb(${c.join(",")})`;
 }
@@ -162,8 +163,8 @@ function drawMap() {
   }
   ctx.globalAlpha = 1;
   const [mx, my] = project(state.longitude, state.latitude, w, h);
-  ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
-  ctx.shadowColor = "#3be8ff"; ctx.shadowBlur = 16;
+  ctx.strokeStyle = "#ffb23e"; ctx.lineWidth = 2.5;
+  ctx.shadowColor = "#ffb23e"; ctx.shadowBlur = 16;
   ctx.beginPath(); ctx.arc(mx, my, 9, 0, Math.PI * 2); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(mx - 16, my); ctx.lineTo(mx + 16, my); ctx.moveTo(mx, my - 16); ctx.lineTo(mx, my + 16); ctx.stroke();
   ctx.shadowBlur = 0;

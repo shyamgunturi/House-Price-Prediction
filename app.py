@@ -82,11 +82,13 @@ def predict():
     if error:
         return jsonify({"error": error}), 400
     price = predict_rows([row])[0]
-    mae = round(load_json("metrics.json")["test"]["mae"])
+    test = load_json("metrics.json")["test"]
+    band = round(test["abs_error_p80"])
     return jsonify({
         "predicted_median_house_value": price,
-        "typical_error": mae,
-        "range": [max(price - mae, 0), price + mae],
+        "typical_error": round(test["mae"]),
+        "error_band_80": band,
+        "range": [max(price - band, 0), price + band],
         "percentile": min(percentile(price), 100),
         "near_price_cap": price > 450_000,
     })

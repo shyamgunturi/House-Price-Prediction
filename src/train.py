@@ -90,6 +90,8 @@ def main():
         "rmse": float(np.sqrt(mean_squared_error(y_test, pred))),
         "mae": float(mean_absolute_error(y_test, pred)),
         "r2": float(r2_score(y_test, pred)),
+        # 80% of held-out predictions were within this many dollars of the true value.
+        "abs_error_p80": float(np.quantile(np.abs(y_test - pred), 0.8)),
     }
     baseline_rmse = float(np.sqrt(mean_squared_error(y_test, np.full_like(y_test, y_train.mean(), dtype=float))))
     print(f"\nBest: {best_name}  test RMSE ${test['rmse']:,.0f}  MAE ${test['mae']:,.0f}  R² {test['r2']:.3f}")

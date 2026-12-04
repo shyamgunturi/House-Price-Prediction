@@ -8,7 +8,7 @@ An end-to-end machine learning project: it trains and compares regression models
 
 ## App features
 
-- **Live estimates:** drag any slider and the price updates instantly, with a likely range based on the model's real test error
+- **Live estimates:** drag any slider and the price updates instantly, with an 80% range measured from real test errors (8 in 10 held-out predictions were within ±$45k)
 - **Interactive California map:** 2,500 real census areas coloured by value; click anywhere to move the property (it snaps to the nearest real area, so location and ocean proximity stay realistic)
 - **What-if analysis:** a chart showing how the estimate changes as income, house age, rooms per household or location varies, with everything else held fixed
 - **Percentile gauge:** where the estimate sits among all California census areas
