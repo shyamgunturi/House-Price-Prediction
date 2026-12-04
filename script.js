@@ -1,27 +1,26 @@
+const NUMBER_FIELDS = [
+  "longitude", "latitude", "housing_median_age", "total_rooms",
+  "total_bedrooms", "population", "households", "median_income",
+];
+
 document.getElementById("predictForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-  
-    // Collect input values from the form
-    const squareFeet = document.getElementById("squareFeet").value;
-    const bedrooms = document.getElementById("bedrooms").value;
-    const bathrooms = document.getElementById("bathrooms").value;
-    const proximity = document.getElementById("proximity").value;
-  
-    // Send data to the backend in JSON format
-    const response = await fetch("http://127.0.0.1:5000/predict", {
+  e.preventDefault();
+  const result = document.getElementById("result");
+  const body = { ocean_proximity: document.getElementById("ocean_proximity").value };
+  for (const id of NUMBER_FIELDS) body[id] = Number(document.getElementById(id).value);
+
+  result.innerText = "Predicting…";
+  try {
+    const response = await fetch("/predict", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        squareFeet: Number(squareFeet), // Convert to number before sending
-        bedrooms: Number(bedrooms),
-        bathrooms: Number(bathrooms),
-        proximity: Number(proximity),
-      }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
     });
-  
-    const result = await response.json(); // Parse the result
-    document.getElementById("result").innerText = `Predicted Price: ₹${result.price}`;
-  });
-  
+    const data = await response.json();
+    result.innerText = response.ok
+      ? `Predicted median house value: $${data.predicted_median_house_value.toLocaleString()}`
+      : `Error: ${data.error}`;
+  } catch (err) {
+    result.innerText = "Could not reach the API. Is app.py running?";
+  }
+});

@@ -9,25 +9,47 @@
 <body>
   <div class="container">
     <h1 class="heading">House Price Prediction</h1>
+    <p class="sub">Estimate the median house value of a California block group (1990 census data).</p>
     <form id="predictForm" class="form">
-      <label for="squareFeet">Square Feet:</label>
-      <input type="number" id="squareFeet" class="input" required><br><br>
+      <label for="median_income">Median income (tens of thousands of $)</label>
+      <input type="number" step="0.01" id="median_income" class="input" value="3.5" required>
 
-      <label for="bedrooms">Bedrooms:</label>
-      <input type="number" id="bedrooms" class="input" required><br><br>
+      <label for="housing_median_age">Median house age (years)</label>
+      <input type="number" id="housing_median_age" class="input" value="28" required>
 
-      <label for="bathrooms">Bathrooms:</label>
-      <input type="number" id="bathrooms" class="input" required><br><br>
+      <label for="total_rooms">Total rooms in block</label>
+      <input type="number" id="total_rooms" class="input" value="2100" required>
 
-      <label for="proximity">Proximity to City (0 or 1):</label>
-      <input type="number" id="proximity" class="input" required><br><br>
+      <label for="total_bedrooms">Total bedrooms in block</label>
+      <input type="number" id="total_bedrooms" class="input" value="430" required>
 
-      <button type="submit" class="button">Predict Price</button>
+      <label for="population">Population</label>
+      <input type="number" id="population" class="input" value="1150" required>
+
+      <label for="households">Households</label>
+      <input type="number" id="households" class="input" value="400" required>
+
+      <label for="latitude">Latitude</label>
+      <input type="number" step="0.01" id="latitude" class="input" value="34.05" required>
+
+      <label for="longitude">Longitude</label>
+      <input type="number" step="0.01" id="longitude" class="input" value="-118.25" required>
+
+      <label for="ocean_proximity">Ocean proximity</label>
+      <select id="ocean_proximity" class="input">
+        <option>&lt;1H OCEAN</option>
+        <option>INLAND</option>
+        <option>NEAR OCEAN</option>
+        <option>NEAR BAY</option>
+        <option>ISLAND</option>
+      </select>
+
+      <button type="submit" class="button">Predict price</button>
     </form>
 
-    <h2 id="result" class="result"></h2> <!-- This will display the prediction result -->
+    <h2 id="result" class="result" aria-live="polite"></h2>
   </div>
 
-  <script src="script.js"></script> <!-- Link to your script.js -->
+  <script src="script.js"></script>
 </body>
 </html>
