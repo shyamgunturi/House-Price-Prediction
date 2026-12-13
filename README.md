@@ -6,6 +6,10 @@ An end-to-end machine learning project: it trains and compares regression models
 
 ![Estimata dashboard](docs/screenshot.png)
 
+## Estimata 2090 (preview)
+
+**[house-price-prediction-ten-omega.vercel.app/2090](https://house-price-prediction-ten-omega.vercel.app/2090)**: the same model and API, explored as a 3D price field. All 2,500 real census areas stand as pillars whose height and colour are their real median value. Click any pillar, or teleport to a city, to drop a probe there; the beam rises to the model's live estimate while the 80% range, percentile, what-if curve and model diagnostics update beside it. Built with Three.js (instanced rendering), no build step, with a reduced-motion mode and a mobile layout. A test checks that the page and only its own assets are served.
+
 ## App features
 
 - **Live estimates:** drag any slider and the price updates instantly, with an 80% range measured from real test errors (8 in 10 held-out predictions were within ±$45k)

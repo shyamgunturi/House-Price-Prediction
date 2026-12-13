@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Estimata 2090 · California price field</title>
+  <meta name="description" content="Estimata 2090: California's 1990 census housing data as a 3D skyline of real prices, with a gradient-boosting model (test R² 0.85) predicting live as you explore.">
+  <meta name="theme-color" content="#03050b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2303050b'/><rect x='22' y='50' width='12' height='30' fill='%235ec962'/><rect x='44' y='30' width='12' height='50' fill='%2321918c'/><rect x='66' y='16' width='12' height='64' fill='%23fde725'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/2090/style.css">
+</head>
+<body>
+  <canvas id="field" aria-label="3D map of California census areas. Each pillar's height is the area's real median house value."></canvas>
+  <div class="veil" aria-hidden="true"></div>
+  <div id="probe-tag" class="probe-tag" aria-hidden="true"><span>Estimate</span><b id="probe-price">—</b></div>
+  <div id="tip" class="tip" role="tooltip" hidden></div>
+
+  <header class="top">
+    <a class="brand" href="/2090"><span class="logo"><i></i><i></i><i></i></span><b>ESTIMATA</b><small>2090</small></a>
+    <p class="tag">California price field · 2,500 real census areas · live gradient-boosting model</p>
+    <nav><a href="/">Classic view</a><a href="https://github.com/shyamgunturi/House-Price-Prediction" target="_blank" rel="noopener">Code ↗</a></nav>
+  </header>
+
+  <!-- left: scenario -->
+  <section class="panel left" id="scenario" aria-label="Scenario">
+    <h2><span>01</span> Scenario</h2>
+    <p class="hint">Click any pillar to drop the probe there, or teleport to a city. Then change the neighbourhood and watch the price respond.</p>
+    <div class="presets" id="presets" aria-label="Teleport to a city"></div>
+    <div class="sliders" id="sliders"></div>
+    <label class="sel">Ocean proximity
+      <select id="ocean_proximity"><option>&lt;1H OCEAN</option><option>INLAND</option><option>NEAR OCEAN</option><option>NEAR BAY</option><option>ISLAND</option></select>
+    </label>
+    <p class="derived" id="derived"></p>
+    <div class="legend" aria-hidden="true"><span>$15k</span><i></i><span>$500k+</span></div>
+    <p class="derived">Pillar height and colour = the real median value of each census area.</p>
+  </section>
+
+  <!-- right: readout -->
+  <section class="panel right" id="readout" aria-label="Prediction">
+    <h2><span>02</span> Prediction</h2>
+    <p class="big" id="price" aria-live="polite">—</p>
+    <p class="band" id="band"></p>
+    <div class="ring-row">
+      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="track"/><circle cx="60" cy="60" r="50" class="fill" id="ring-fill"/></svg>
+      <p id="pct"></p>
+    </div>
+    <p class="warn" id="warn" hidden>Near the dataset's $500k price cap: the model can't predict above it, so this may be an underestimate.</p>
+    <h2 class="sub"><span>03</span> What if…</h2>
+    <select id="sweep" aria-label="Feature to vary">
+      <option value="median_income">Median income</option><option value="housing_median_age">House age</option>
+      <option value="rooms_per_household">Rooms per household</option><option value="latitude">Latitude (south → north)</option><option value="longitude">Longitude (west → east)</option>
+    </select>
+    <svg id="spark" viewBox="0 0 300 110" role="img" aria-label="How the estimate changes"></svg>
+    <p class="note" id="spark-note"></p>
+    <p class="err" id="err" role="alert" hidden></p>
+  </section>
+
+  <!-- bottom: model -->
+  <section class="dock" id="model" aria-label="About the model">
+    <button class="dock-toggle" id="dock-toggle" aria-expanded="false" aria-controls="dock-body"><span>04</span> The model behind it <i>▲</i></button>
+    <div class="dock-body" id="dock-body" hidden>
+      <div class="kpis" id="kpis"></div>
+      <div class="cols">
+        <div><h3>Cross-validation (5-fold RMSE, lower is better)</h3><div id="cv"></div></div>
+        <div><h3>What drives the price (permutation importance)</h3><div id="imp"></div></div>
+        <div class="honest"><h3>Honest limits</h3><p>Data is the 1990 US census, so prices are for learning and comparing methods, not for pricing a house today. Values are capped at $500,001 in the source, so the model can't predict above the cap and is least accurate for the most expensive areas.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <noscript><p class="noscript">This view needs JavaScript. <a href="/">Open the classic Estimata</a>.</p></noscript>
+  <script type="module" src="/2090/app.js"></script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "functions": {
     "api/index.py": {
-      "includeFiles": "{app.py,src/**,models/**,index.html,styles.css,script.js}"
+      "includeFiles": "{app.py,src/**,models/**,index.html,styles.css,script.js,2090/**}"
     }
   },
   "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
