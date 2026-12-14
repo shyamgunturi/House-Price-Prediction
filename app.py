@@ -156,20 +156,6 @@ def index():
     return send_from_directory(ROOT, "index.html")
 
 
-@app.get("/2090")
-@app.get("/2090/")
-def future():
-    """Estimata 2090: the same model and API, explored as a 3D price field."""
-    return send_from_directory(ROOT / "2090", "index.html")
-
-
-@app.get("/2090/<name>")
-def future_files(name):
-    if name in {"app.js", "style.css"}:
-        return send_from_directory(ROOT / "2090", name)
-    return jsonify({"error": "not found"}), 404
-
-
 @app.get("/<path:name>")
 def static_files(name):
     if name in {"styles.css", "script.js"}:

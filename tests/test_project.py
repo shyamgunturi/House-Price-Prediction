@@ -91,11 +91,3 @@ def test_stats_and_metrics_endpoints(client):
     assert len(stats["price_quantiles"]) == 101
     metrics = client.get("/api/metrics").get_json()
     assert metrics["best_model"] == "Gradient boosting"
-
-
-def test_2090_page_and_assets_are_served(client):
-    page = client.get("/2090")
-    assert page.status_code == 200 and b"Estimata 2090" in page.data
-    for name in ["app.js", "style.css"]:
-        assert client.get(f"/2090/{name}").status_code == 200
-    assert client.get("/2090/secret.py").status_code == 404
